@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Smart Task Tracking & Notifications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Notification Bar */
+        .notification-bar {
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            position: relative;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .notification-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-content i {
+            font-size: 20px;
+            animation: bell 1s infinite;
+        }
+
+        @keyframes bell {
+            0%, 100% { transform: rotate(0); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(10deg); }
+            20%, 40%, 60%, 80% { transform: rotate(-10deg); }
+        }
+
+        .close-notification {
+            position: absolute;
+            right: 20px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 25px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn::after {
+            display: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Advantages Section */
+        .advantages {
+            padding: 60px 40px;
+            background: #f8f9fa;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .section-title p {
+            color: #666;
+            font-size: 18px;
+        }
+
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .advantage-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+
+        .advantage-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .advantage-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: white;
+        }
+
+        .advantage-card h3 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .advantage-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Demo Task Section */
+        .demo-tasks {
+            padding: 60px 40px;
+            background: white;
+        }
+
+        .task-demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .demo-header h3 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .set-alert-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s;
+        }
+
+        .set-alert-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .task-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+        }
+
+        .task-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .task-time {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .task-time i {
+            font-size: 18px;
+        }
+
+        .alert-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Alert Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            animation: modalSlideIn 0.5s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .save-alert {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: transform 0.3s;
+        }
+
+        .save-alert:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .advantages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Notification Bar -->
+    <div class="notification-bar" id="notificationBar">
+        <div class="notification-content">
+            <i class="fas fa-bell"></i>
+            <span id="notificationMessage">🎉 Special Offer! Get 30% off on premium plan for first 100 users!</span>
+            <span class="close-notification" onclick="closeNotification()">✕</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <i class="fas fa-tasks" style="font-size: 32px; color: #667eea;"></i>
+            <span>TaskFlow</span>
+        </div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#advantages">Advantages</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+            <a href="login5.html" class="login-btn">Login</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1>Never Miss a Task Again</h1>
+        <p>Smart task tracking with intelligent notifications and reminders. Stay organized, boost productivity, and achieve more with TaskFlow.</p>
+    </section>
+
+    <!-- Advantages Section -->
+    <section class="advantages" id="advantages">
+        <div class="section-title">
+            <h2>Why Choose TaskFlow?</h2>
+            <p>Discover the features that make task management effortless</p>
+        </div>
+        <div class="advantages-grid">
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Smart Reminders</h3>
+                <p>Set intelligent notifications that adapt to your schedule and never miss important deadlines with our advanced reminder system.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h3>Real-time Alerts</h3>
+                <p>Get instant notifications via email, SMS, or browser alerts when tasks are due or when you need to take action.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Progress Tracking</h3>
+                <p>Visualize your productivity with detailed analytics and track your task completion rates over time.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Cross-platform Sync</h3>
+                <p>Access your tasks anywhere, anytime with seamless synchronization across all your devices.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Team Collaboration</h3>
+                <p>Share tasks, assign responsibilities, and work together efficiently with your team members.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Secure & Private</h3>
+                <p>Your data is encrypted and protected with enterprise-grade security measures.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Task Section with Alerts -->
+    <section class="demo-tasks" id="about">
+        <div class="task-demo-container">
+            <div class="demo-header">
+                <h3>Today's Tasks</h3>
+                <button class="set-alert-btn" onclick="openModal()">
+                    <i class="fas fa-plus"></i> Set New Alert
+                </button>
+            </div>
+            <div class="task-list" id="taskList">
+                <!-- Tasks will be dynamically added here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Alert Modal -->
+    <div class="modal" id="alertModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>Set Task Alert</h2>
+            <form id="alertForm" onsubmit="saveAlert(event)">
+                <div class="form-group">
+                    <label for="taskName">Task Name</label>
+                    <input type="text" id="taskName" required placeholder="Enter task name">
+                </div>
+                <div class="form-group">
+                    <label for="taskTime">Alert Time</label>
+                    <input type="datetime-local" id="taskTime" required>
+                </div>
+                <button type="submit" class="save-alert">Save Alert</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 TaskFlow. All rights reserved. | Smart Task Tracking & Notifications</p>
+    </footer>
+
+    <script>
+        // Sample tasks data
+        let tasks = [
+            { name: "Team Meeting", time: "2024-01-20T10:00", alerted: false },
+            { name: "Project Deadline", time: "2024-01-20T15:30", alerted: false },
+            { name: "Client Call", time: "2024-01-20T14:00", alerted: true }
+        ];
+
+        // Load tasks on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            displayTasks();
+            checkTaskAlerts();
+            // Check alerts every minute
+            setInterval(checkTaskAlerts, 60000);
+        });
+
+        // Display tasks
+        function displayTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            tasks.forEach((task, index) => {
+                const taskDate = new Date(task.time);
+                const formattedTime = taskDate.toLocaleString();
+                const isAlert = task.alerted;
+                
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item';
+                taskElement.innerHTML = `
+                    <div class="task-info">
+                        <h4>${task.name}</h4>
+                        <p>Set for: ${formattedTime}</p>
+                    </div>
+                    <div class="task-time">
+                        <i class="far fa-clock"></i>
+                        <span>${formatTimeUntil(taskDate)}</span>
+                        ${isAlert ? '<span class="alert-badge">🔔 Alert Set</span>' : ''}
+                    </div>
+                `;
+                taskList.appendChild(taskElement);
+            });
+        }
+
+        // Format time until task
+        function formatTimeUntil(taskDate) {
+            const now = new Date();
+            const diff = taskDate - now;
+            
+            if (diff < 0) return "Past due";
+            
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (hours > 0) {
+                return `${hours}h ${minutes}m remaining`;
+            } else {
+                return `${minutes}m remaining`;
+            }
+        }
+
+        // Check for task alerts
+        function checkTaskAlerts() {
+            const now = new Date();
+            tasks.forEach(task => {
+                const taskTime = new Date(task.time);
+                const diff = taskTime - now;
+                
+                // Alert if task is within 30 minutes and not yet alerted
+                if (diff > 0 && diff <= 30 * 60 * 1000 && !task.alerted) {
+                    showNotification(task);
+                    task.alerted = true;
+                }
+            });
+            displayTasks();
+        }
+
+        // Show notification
+        function showNotification(task) {
+            // Update notification bar
+            const notificationMessage = document.getElementById('notificationMessage');
+            notificationMessage.innerHTML = `🔔 Task Alert: "${task.name}" is starting soon!`;
+            
+            // Show browser notification if supported
+            if (Notification.permission === "granted") {
+                new Notification("TaskFlow Alert", {
+                    body: `Task "${task.name}" is starting soon!`,
+                    icon: "https://via.placeholder.com/50"
+                });
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
+            
+            // Play sound (optional)
+            // const audio = new Audio('notification.mp3');
+            // audio.play();
+        }
+
+        // Modal functions
+        function openModal() {
+            document.getElementById('alertModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('alertModal').style.display = 'none';
+        }
+
+        // Save new alert
+        function saveAlert(event) {
+            event.preventDefault();
+            
+            const taskName = document.getElementById('taskName').value;
+            const taskTime = document.getElementById('taskTime').value;
+            
+            if (taskName && taskTime) {
+                tasks.push({
+                    name: taskName,
+                    time: taskTime,
+                    alerted: false
+                });
+                
+                displayTasks();
+                closeModal();
+                document.getElementById('alertForm').reset();
+                
+                // Show success message
+                alert('Alert set successfully!');
+            }
+        }
+
+        // Close notification bar
+        function closeNotification() {
+            document.getElementById('notificationBar').style.display = 'none';
+        }
+
+        // Request notification permission on load
+        if (Notification.permission === "default") {
+            Notification.requestPermission();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('alertModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

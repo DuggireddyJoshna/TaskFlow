@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Task Management with Email Notifications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            padding: 15px 30px;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: #667eea;
+        }
+
+        .logo span {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .nav-links a.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .user-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .user-btn i {
+            font-size: 14px;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            border-radius: 15px;
+            z-index: 1;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 15px 20px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            color: #667eea;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 5px 0;
+        }
+
+        /* Task Page Styles */
+        .task-page {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 100px;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            color: #333;
+        }
+
+        .page-header h1 i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .new-task-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .new-task-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .task-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon i {
+            font-size: 30px;
+            color: white;
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .task-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Task List */
+        .task-list {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: #f8f9fa;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .task-priority {
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #dc3545;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #fd7e14;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #28a745;
+        }
+
+        .task-category {
+            color: #667eea;
+        }
+
+        .task-date {
+            color: #999;
+        }
+
+        .task-notification {
+            color: #ff9800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .task-notification i {
+            font-size: 10px;
+        }
+
+        .notification-sent {
+            color: #28a745;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .task-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .task-btn.edit:hover {
+            color: #667eea;
+        }
+
+        .task-btn.delete:hover {
+            color: #dc3545;
+        }
+
+        .no-tasks {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .no-tasks i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #e0e0e0;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .modal-header h2 i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Task Modal Specific */
+        .task-modal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .notification-badge .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            padding: 3px 6px;
+            border-radius: 50%;
+            background: #dc3545;
+            color: white;
+            font-size: 10px;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1001;
+            display: none;
+        }
+
+        .notification-panel.active {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h3 {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+
+        .notification-item.unread {
+            background: #e3f2fd;
+        }
+
+        .notification-item .title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .notification-item .message {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .notification-item .time {
+            font-size: 10px;
+            color: #999;
+        }
+
+        /* Email Status */
+        .email-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 2000;
+            max-width: 300px;
+        }
+
+        .email-status.active {
+            display: block;
+        }
+
+        .email-status.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .email-status.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .email-status .title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .email-status .message {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading.active { display: flex; }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Success/Error Messages */
+        .message {
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 20px;
+            }
+            
+            .logo span {
+                font-size: 20px;
+            }
+            
+            .nav-links {
+                gap: 15px;
+            }
+            
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .task-meta {
+                gap: 10px;
+            }
+
+            .modal-content {
+                padding: 20px;
+                width: 95%;
+            }
+
+            .task-modal .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- EmailJS Library -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-tasks"></i>
+            <span>TaskFlow</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" onclick="showHome()">Home</a>
+            <a href="#" class="active">Tasks</a>
+            <a href="#" onclick="showFeatures()">Features</a>
+            <a href="#" onclick="showAbout()">About</a>
+            <a href="#" onclick="showContact()">Contact</a>
+            <div class="notification-badge" onclick="toggleNotificationPanel()">
+                <i class="fas fa-bell"></i>
+                <span class="badge" id="notificationCount">0</span>
+            </div>
+            <div class="user-dropdown">
+                <button class="user-btn" onclick="toggleDropdown()">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-content" id="userDropdown">
+                    <button class="dropdown-item" onclick="openProfileModal()">
+                        <i class="fas fa-user"></i>
+                        My Profile
+                    </button>
+                    <button class="dropdown-item" onclick="openSettingsModal()">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="close-btn" onclick="toggleNotificationPanel()" style="font-size: 16px;">&times;</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <!-- Notifications will be dynamically added here -->
+        </div>
+    </div>
+
+    <!-- Email Status -->
+    <div class="email-status" id="emailStatus">
+        <div class="title" id="emailStatusTitle">Email Sent</div>
+        <div class="message" id="emailStatusMessage">Your email has been sent successfully</div>
+    </div>
+
+    <div class="loading" id="loading"><div class="spinner"></div></div>
+
+    <!-- Task Page -->
+    <div id="taskPage" class="task-page">
+        <div class="page-header">
+            <h1><i class="fas fa-tasks"></i> My Tasks</h1>
+            <button class="new-task-btn" onclick="openNewTaskModal()">
+                <i class="fas fa-plus"></i> New Task
+            </button>
+        </div>
+
+        <div class="task-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Total Tasks</h3>
+                    <p id="totalTasks">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Completed</h3>
+                    <p id="completedTasks">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Pending</h3>
+                    <p id="pendingTasks">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>High Priority</h3>
+                    <p id="highPriorityTasks">0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="task-filters">
+            <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+            <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+            <button class="filter-btn" onclick="filterTasks('high')">High Priority</button>
+        </div>
+
+        <div class="task-list" id="taskList">
+            <!-- Tasks will be dynamically added here -->
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-circle"></i> My Profile</h2>
+                <button class="close-btn" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <form class="profile-form" id="profileForm" onsubmit="updateProfile(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profileName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="profileEmail" readonly disabled style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="profilePhone" placeholder="+1 234 567 890">
+                </div>
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea id="profileBio" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="profileLocation" placeholder="City, Country">
+                </div>
+                <div id="profileMessage" class="message"></div>
+                <button type="submit" class="save-btn">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                <button class="close-btn" onclick="closeSettingsModal()">&times;</button>
+            </div>
+            <form class="profile-form" id="settingsForm" onsubmit="updateSettings(event)">
+                <div class="form-group">
+                    <label>Theme</label>
+                    <select id="settingsTheme">
+                        <option value="light">Light Mode</option>
+                        <option value="dark">Dark Mode</option>
+                        <option value="system">System Default</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Email Notifications</label>
+                    <select id="settingsNotifications">
+                        <option value="all">All Notifications</option>
+                        <option value="important">Important Only</option>
+                        <option value="none">None</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Default Task View</label>
+                    <select id="settingsDefaultView">
+                        <option value="list">List View</option>
+                        <option value="grid">Grid View</option>
+                        <option value="calendar">Calendar View</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Language</label>
+                    <select id="settingsLanguage">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                    </select>
+                </div>
+                <div id="settingsMessage" class="message"></div>
+                <button type="submit" class="save-btn">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Task Modal -->
+    <div class="modal task-modal" id="newTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Create New Task</h2>
+                <button class="close-btn" onclick="closeNewTaskModal()">&times;</button>
+            </div>
+            <form class="profile-form" id="newTaskForm" onsubmit="createNewTask(event)">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" id="newTaskTitle" placeholder="Enter task title" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="newTaskDescription" placeholder="Enter task description..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="newTaskPriority">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="newTaskCategory">
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="health">Health</option>
+                            <option value="education">Education</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="newTaskDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Time</label>
+                        <input type="time" id="newTaskDueTime">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Notify Date</label>
+                        <input type="date" id="newTaskNotifyDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Notify Time</label>
+                        <input type="time" id="newTaskNotifyTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notification Method</label>
+                    <select id="newTaskNotifyMethod">
+                        <option value="email">Email Only</option>
+                        <option value="browser">Browser Notification Only</option>
+                        <option value="both">Both Email & Browser</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notification Email</label>
+                    <input type="email" id="newTaskNotifyEmail" placeholder="Enter email for notifications">
+                    <small style="color: #666;">Leave empty to use your profile email</small>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input type="text" id="newTaskTags" placeholder="e.g., urgent, meeting, client">
+                </div>
+                <div id="newTaskMessage" class="message"></div>
+                <button type="submit" class="save-btn">Create Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="modal task-modal" id="editTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Edit Task</h2>
+                <button class="close-btn" onclick="closeEditTaskModal()">&times;</button>
+            </div>
+            <form class="profile-form" id="editTaskForm" onsubmit="updateTask(event)">
+                <input type="hidden" id="editTaskId">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" id="editTaskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="editTaskDescription"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="editTaskPriority">
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="editTaskCategory">
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="health">Health</option>
+                            <option value="education">Education</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="editTaskDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Time</label>
+                        <input type="time" id="editTaskDueTime">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Notify Date</label>
+                        <input type="date" id="editTaskNotifyDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Notify Time</label>
+                        <input type="time" id="editTaskNotifyTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notification Method</label>
+                    <select id="editTaskNotifyMethod">
+                        <option value="email">Email Only</option>
+                        <option value="browser">Browser Notification Only</option>
+                        <option value="both">Both Email & Browser</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notification Email</label>
+                    <input type="email" id="editTaskNotifyEmail" placeholder="Enter email for notifications">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="editTaskStatus">
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input type="text" id="editTaskTags">
+                </div>
+                <div id="editTaskMessage" class="message"></div>
+                <button type="submit" class="save-btn">Update Task</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // EMAILJS CONFIGURATION - REPLACE WITH YOUR CREDENTIALS
+        // ============================================
+        const EMAILJS_CONFIG = {
+            publicKey: "TO9NquRhDVw4bmKig",      // Get from EmailJS Dashboard → API Keys
+            serviceId: "service_2nr67a4",      // Get from EmailJS Dashboard → Email Services
+            templateId: "template_2aiduk2"     // Get from EmailJS Dashboard → Email Templates
+        };
+
+        // Initialize EmailJS with your credentials
+        (function() {
+            emailjs.init(EMAILJS_CONFIG.publicKey);
+            console.log('EmailJS initialized with public key:', EMAILJS_CONFIG.publicKey);
+        })();
+
+        // State
+        let currentUser = null;
+        let tasks = [];
+        let currentFilter = 'all';
+        let notifications = [];
+        let notificationCheckInterval = null;
+
+        const taskList = document.getElementById('taskList');
+        const userNameSpan = document.getElementById('userName');
+
+        // Check if user is logged in
+        function checkAuth() {
+            const userData = sessionStorage.getItem('currentUser');
+            if (!userData) {
+                window.location.href = 'home.html';
+                return false;
+            }
+            currentUser = JSON.parse(userData);
+            userNameSpan.textContent = currentUser.name;
+            
+            // Load user profile data if exists
+            loadUserProfile();
+            
+            return true;
+        }
+
+        // Load user profile from localStorage
+        function loadUserProfile() {
+            const savedProfile = localStorage.getItem(`profile_${currentUser.email}`);
+            if (savedProfile) {
+                const profile = JSON.parse(savedProfile);
+                currentUser = { ...currentUser, ...profile };
+            }
+            
+            // Update phone number in profile form if exists
+            if (currentUser.phone) {
+                document.getElementById('profilePhone').value = currentUser.phone;
+            }
+        }
+
+        // Request notification permission
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                console.log('This browser does not support notifications');
+                return false;
+            }
+            
+            if (Notification.permission !== 'granted') {
+                const permission = await Notification.requestPermission();
+                return permission === 'granted';
+            }
+            return true;
+        }
+
+        // Show email status
+        function showEmailStatus(title, message, isSuccess = true) {
+            const status = document.getElementById('emailStatus');
+            const titleEl = document.getElementById('emailStatusTitle');
+            const messageEl = document.getElementById('emailStatusMessage');
+            
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            status.className = `email-status ${isSuccess ? 'success' : 'error'} active`;
+            
+            setTimeout(() => {
+                status.classList.remove('active');
+            }, 5000);
+        }
+
+        // Send real email notification using EmailJS
+        async function sendRealEmailNotification(task, emailAddress) {
+            try {
+                const templateParams = {
+                    to_email: emailAddress || currentUser.email,
+                    to_name: currentUser.name,
+                    from_name: 'TaskFlow',
+                    task_title: task.title,
+                    task_description: task.description || 'No description',
+                    task_priority: task.priority,
+                    task_category: task.category,
+                    task_due_date: task.dueDate,
+                    task_due_time: task.dueTime || 'Not specified',
+                    task_tags: (task.tags || []).join(', ') || 'No tags',
+                    notification_time: new Date().toLocaleString(),
+                    priority_color: task.priority === 'high' ? '#dc3545' : 
+                                  task.priority === 'medium' ? '#fd7e14' : '#28a745',
+                    task_url: window.location.href,
+                    reply_to: 'noreply@taskflow.com'
+                };
+
+                console.log('Sending email with params:', templateParams);
+                
+                const response = await emailjs.send(
+                    EMAILJS_CONFIG.serviceId,
+                    EMAILJS_CONFIG.templateId,
+                    templateParams
+                );
+
+                if (response.status === 200) {
+                    showEmailStatus('✅ Email Sent Successfully', 
+                        `Notification sent to ${emailAddress || currentUser.email}`, true);
+                    console.log('Email sent successfully:', response);
+                    
+                    // Log the email in history
+                    logEmailHistory(task, emailAddress || currentUser.email, 'sent');
+                    
+                    return true;
+                } else {
+                    throw new Error(`EmailJS returned status ${response.status}`);
+                }
+            } catch (error) {
+                console.error('EmailJS Error Details:', error);
+                showEmailStatus('❌ Email Failed', 
+                    error.text || error.message || 'Failed to send email notification', false);
+                
+                // Log the failed attempt
+                logEmailHistory(task, emailAddress || currentUser.email, 'failed', error.message);
+                
+                return false;
+            }
+        }
+
+        // Log email history
+        function logEmailHistory(task, email, status, error = null) {
+            const history = JSON.parse(localStorage.getItem(`emailHistory_${currentUser.email}`)) || [];
+            history.push({
+                taskId: task.id,
+                taskTitle: task.title,
+                email: email,
+                status: status,
+                error: error,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Keep only last 50 emails
+            if (history.length > 50) {
+                history.shift();
+            }
+            
+            localStorage.setItem(`emailHistory_${currentUser.email}`, JSON.stringify(history));
+        }
+
+        // Send notification based on method
+        async function sendNotification(task) {
+            if (!task.notifyDate || !task.notifyTime || task.completed || task.notificationSent) {
+                return;
+            }
+
+            const notificationTime = new Date(`${task.notifyDate}T${task.notifyTime}`);
+            const now = new Date();
+            
+            // Check if it's time to send notification (within 1 minute of notification time)
+            if (Math.abs(notificationTime - now) <= 60000) {
+                let emailSent = false;
+                let browserSent = false;
+                
+                // Send email notification
+                if (task.notifyMethod === 'email' || task.notifyMethod === 'both') {
+                    const emailTo = task.notifyEmail || currentUser.email;
+                    emailSent = await sendRealEmailNotification(task, emailTo);
+                }
+                
+                // Send browser notification
+                if (task.notifyMethod === 'browser' || task.notifyMethod === 'both') {
+                    browserSent = sendBrowserNotification(task);
+                }
+                
+                // Mark notification as sent if at least one method succeeded
+                if (emailSent || browserSent) {
+                    task.notificationSent = true;
+                    task.notificationSentAt = new Date().toISOString();
+                    
+                    // Add to notifications list
+                    addToNotificationsList(task, emailSent, browserSent);
+                    
+                    // Update task in localStorage
+                    saveTasks();
+                    renderTasks();
+                }
+            }
+        }
+
+        // Send browser notification
+        function sendBrowserNotification(task) {
+            if (Notification.permission === 'granted') {
+                const notification = new Notification('Task Reminder', {
+                    body: `${task.title} - ${task.description || 'No description'}`,
+                    icon: 'https://via.placeholder.com/128',
+                    tag: `task-${task.id}`,
+                    requireInteraction: true
+                });
+                
+                notification.onclick = function() {
+                    window.focus();
+                    openEditTaskModal(task.id);
+                };
+                
+                return true;
+            }
+            return false;
+        }
+
+        // Add to notifications list
+        function addToNotificationsList(task, emailSent, browserSent) {
+            let message = `${task.title}`;
+            if (emailSent && browserSent) {
+                message += ' - Notification sent via email and browser';
+            } else if (emailSent) {
+                message += ' - Email notification sent';
+            } else if (browserSent) {
+                message += ' - Browser notification sent';
+            } else {
+                message += ' - Notification failed to send';
+            }
+            
+            const notification = {
+                id: Date.now(),
+                taskId: task.id,
+                title: 'Task Reminder',
+                message: message,
+                time: new Date().toISOString(),
+                read: false,
+                emailSent: emailSent,
+                browserSent: browserSent
+            };
+            
+            notifications.unshift(notification);
+            updateNotificationBadge();
+            renderNotifications();
+        }
+
+        // Update notification badge
+        function updateNotificationBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            document.getElementById('notificationCount').textContent = unreadCount;
+        }
+
+        // Render notifications
+        function renderNotifications() {
+            const notificationList = document.getElementById('notificationList');
+            
+            if (notifications.length === 0) {
+                notificationList.innerHTML = `
+                    <div class="no-tasks" style="padding: 20px;">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>No notifications</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            notificationList.innerHTML = notifications.map(notif => `
+                <div class="notification-item ${notif.read ? '' : 'unread'}" onclick="markNotificationRead(${notif.id})">
+                    <div class="title">${notif.title}</div>
+                    <div class="message">${notif.message}</div>
+                    <div class="time">${new Date(notif.time).toLocaleString()}</div>
+                    ${notif.emailSent ? '<small style="color: #28a745;">✓ Email sent</small>' : ''}
+                </div>
+            `).join('');
+        }
+
+        // Mark notification as read
+        function markNotificationRead(id) {
+            const notification = notifications.find(n => n.id === id);
+            if (notification) {
+                notification.read = true;
+                updateNotificationBadge();
+                renderNotifications();
+            }
+        }
+
+        // Toggle notification panel
+        function toggleNotificationPanel() {
+            document.getElementById('notificationPanel').classList.toggle('active');
+        }
+
+        // Check for due notifications
+        function checkNotifications() {
+            tasks.forEach(task => {
+                if (task.notifyDate && task.notifyTime && !task.completed && !task.notificationSent) {
+                    sendNotification(task);
+                }
+            });
+        }
+
+        // Show message
+        function showMessage(text, type, elementId = 'newTaskMessage') {
+            const message = document.getElementById(elementId);
+            message.textContent = text;
+            message.className = `message ${type}`;
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+
+        // Toggle user dropdown
+        function toggleDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-btn') && !event.target.matches('.user-btn *')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+            
+            // Close notification panel if clicking outside
+            const panel = document.getElementById('notificationPanel');
+            const badge = document.querySelector('.notification-badge');
+            if (panel.classList.contains('active') && 
+                !panel.contains(event.target) && 
+                !badge.contains(event.target)) {
+                panel.classList.remove('active');
+            }
+        }
+
+        // Profile Modal Functions
+        function openProfileModal() {
+            document.getElementById('profileModal').classList.add('active');
+            document.getElementById('profileName').value = currentUser.name || '';
+            document.getElementById('profileEmail').value = currentUser.email || '';
+            document.getElementById('profilePhone').value = currentUser.phone || '';
+            document.getElementById('profileBio').value = currentUser.bio || '';
+            document.getElementById('profileLocation').value = currentUser.location || '';
+            document.getElementById('userDropdown').classList.remove('show');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+
+        function updateProfile(event) {
+            event.preventDefault();
+            
+            const updatedProfile = {
+                ...currentUser,
+                name: document.getElementById('profileName').value,
+                phone: document.getElementById('profilePhone').value,
+                bio: document.getElementById('profileBio').value,
+                location: document.getElementById('profileLocation').value
+            };
+
+            // Save to localStorage
+            localStorage.setItem(`profile_${currentUser.email}`, JSON.stringify(updatedProfile));
+            
+            // Update current user
+            currentUser = updatedProfile;
+            
+            // Update display name
+            userNameSpan.textContent = currentUser.name;
+            
+            // Show success message
+            const message = document.getElementById('profileMessage');
+            message.textContent = 'Profile updated successfully!';
+            message.className = 'message success';
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+                closeProfileModal();
+            }, 2000);
+        }
+
+        // Settings Modal Functions
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('active');
+            
+            // Load saved settings
+            const settings = JSON.parse(localStorage.getItem(`settings_${currentUser.email}`)) || {};
+            document.getElementById('settingsTheme').value = settings.theme || 'light';
+            document.getElementById('settingsNotifications').value = settings.notifications || 'all';
+            document.getElementById('settingsDefaultView').value = settings.defaultView || 'list';
+            document.getElementById('settingsLanguage').value = settings.language || 'en';
+            
+            document.getElementById('userDropdown').classList.remove('show');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function updateSettings(event) {
+            event.preventDefault();
+            
+            const settings = {
+                theme: document.getElementById('settingsTheme').value,
+                notifications: document.getElementById('settingsNotifications').value,
+                defaultView: document.getElementById('settingsDefaultView').value,
+                language: document.getElementById('settingsLanguage').value
+            };
+
+            // Save to localStorage
+            localStorage.setItem(`settings_${currentUser.email}`, JSON.stringify(settings));
+            
+            // Show success message
+            const message = document.getElementById('settingsMessage');
+            message.textContent = 'Settings saved successfully!';
+            message.className = 'message success';
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+                closeSettingsModal();
+            }, 2000);
+        }
+
+        // New Task Modal Functions
+        function openNewTaskModal() {
+            // Set default due date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('newTaskDueDate').value = today;
+            
+            // Set default notification email to user's email
+            document.getElementById('newTaskNotifyEmail').value = currentUser.email;
+            
+            // Request notification permission
+            requestNotificationPermission();
+            
+            document.getElementById('newTaskModal').classList.add('active');
+        }
+
+        function closeNewTaskModal() {
+            document.getElementById('newTaskModal').classList.remove('active');
+            document.getElementById('newTaskForm').reset();
+        }
+
+        function createNewTask(event) {
+            event.preventDefault();
+            
+            const notifyDate = document.getElementById('newTaskNotifyDate').value;
+            const notifyTime = document.getElementById('newTaskNotifyTime').value;
+            
+            const newTask = {
+                id: Date.now(), // Use timestamp as ID
+                title: document.getElementById('newTaskTitle').value,
+                description: document.getElementById('newTaskDescription').value,
+                priority: document.getElementById('newTaskPriority').value,
+                category: document.getElementById('newTaskCategory').value,
+                dueDate: document.getElementById('newTaskDueDate').value,
+                dueTime: document.getElementById('newTaskDueTime').value,
+                notifyDate: notifyDate || null,
+                notifyTime: notifyTime || null,
+                notifyMethod: document.getElementById('newTaskNotifyMethod').value,
+                notifyEmail: document.getElementById('newTaskNotifyEmail').value || currentUser.email,
+                tags: document.getElementById('newTaskTags').value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                status: 'pending',
+                completed: false,
+                notificationSent: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.push(newTask);
+            
+            // Show success message
+            const message = document.getElementById('newTaskMessage');
+            message.textContent = 'Task created successfully!';
+            message.className = 'message success';
+            message.style.display = 'block';
+            
+            updateTaskStats();
+            renderTasks();
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+                closeNewTaskModal();
+            }, 1500);
+        }
+
+        // Edit Task Modal Functions
+        function openEditTaskModal(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                document.getElementById('editTaskId').value = task.id;
+                document.getElementById('editTaskTitle').value = task.title;
+                document.getElementById('editTaskDescription').value = task.description || '';
+                document.getElementById('editTaskPriority').value = task.priority;
+                document.getElementById('editTaskCategory').value = task.category;
+                document.getElementById('editTaskDueDate').value = task.dueDate || '';
+                document.getElementById('editTaskDueTime').value = task.dueTime || '';
+                document.getElementById('editTaskNotifyDate').value = task.notifyDate || '';
+                document.getElementById('editTaskNotifyTime').value = task.notifyTime || '';
+                document.getElementById('editTaskNotifyMethod').value = task.notifyMethod || 'both';
+                document.getElementById('editTaskNotifyEmail').value = task.notifyEmail || currentUser.email;
+                document.getElementById('editTaskStatus').value = task.status || 'pending';
+                document.getElementById('editTaskTags').value = (task.tags || []).join(', ');
+                
+                document.getElementById('editTaskModal').classList.add('active');
+            }
+        }
+
+        function closeEditTaskModal() {
+            document.getElementById('editTaskModal').classList.remove('active');
+            document.getElementById('editTaskForm').reset();
+        }
+
+        function updateTask(event) {
+            event.preventDefault();
+            
+            const taskId = parseInt(document.getElementById('editTaskId').value);
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            
+            if (taskIndex !== -1) {
+                const notifyDate = document.getElementById('editTaskNotifyDate').value;
+                const notifyTime = document.getElementById('editTaskNotifyTime').value;
+                
+                tasks[taskIndex] = {
+                    ...tasks[taskIndex],
+                    title: document.getElementById('editTaskTitle').value,
+                    description: document.getElementById('editTaskDescription').value,
+                    priority: document.getElementById('editTaskPriority').value,
+                    category: document.getElementById('editTaskCategory').value,
+                    dueDate: document.getElementById('editTaskDueDate').value,
+                    dueTime: document.getElementById('editTaskDueTime').value,
+                    notifyDate: notifyDate || null,
+                    notifyTime: notifyTime || null,
+                    notifyMethod: document.getElementById('editTaskNotifyMethod').value,
+                    notifyEmail: document.getElementById('editTaskNotifyEmail').value || currentUser.email,
+                    status: document.getElementById('editTaskStatus').value,
+                    tags: document.getElementById('editTaskTags').value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                    completed: document.getElementById('editTaskStatus').value === 'completed',
+                    notificationSent: false // Reset notification sent status when task is updated
+                };
+                
+                // Show success message
+                const message = document.getElementById('editTaskMessage');
+                message.textContent = 'Task updated successfully!';
+                message.className = 'message success';
+                message.style.display = 'block';
+                
+                updateTaskStats();
+                renderTasks();
+                
+                setTimeout(() => {
+                    message.style.display = 'none';
+                    closeEditTaskModal();
+                }, 1500);
+            }
+        }
+
+        // Load sample tasks
+        function loadSampleTasks() {
+            const savedTasks = localStorage.getItem(`tasks_${currentUser.email}`);
+            
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            } else {
+                // Create sample tasks with notification times set for demo
+                const now = new Date();
+                const oneMinuteFromNow = new Date(now.getTime() + 60000);
+                const fiveMinutesFromNow = new Date(now.getTime() + 300000);
+                
+                tasks = [
+                    {
+                        id: 1,
+                        title: 'Complete project proposal',
+                        description: 'Prepare and submit the Q1 project proposal',
+                        priority: 'high',
+                        category: 'work',
+                        status: 'pending',
+                        completed: false,
+                        dueDate: new Date(now.getTime() + 86400000).toISOString().split('T')[0],
+                        dueTime: '17:00',
+                        notifyDate: oneMinuteFromNow.toISOString().split('T')[0],
+                        notifyTime: oneMinuteFromNow.toTimeString().slice(0,5),
+                        notifyMethod: 'both',
+                        notifyEmail: currentUser.email,
+                        notificationSent: false,
+                        tags: ['urgent', 'proposal'],
+                        createdAt: now.toISOString()
+                    },
+                    {
+                        id: 2,
+                        title: 'Team meeting',
+                        description: 'Weekly sync with development team',
+                        priority: 'medium',
+                        category: 'work',
+                        status: 'pending',
+                        completed: false,
+                        dueDate: new Date(now.getTime() + 172800000).toISOString().split('T')[0],
+                        dueTime: '14:00',
+                        notifyDate: fiveMinutesFromNow.toISOString().split('T')[0],
+                        notifyTime: fiveMinutesFromNow.toTimeString().slice(0,5),
+                        notifyMethod: 'email',
+                        notifyEmail: currentUser.email,
+                        notificationSent: false,
+                        tags: ['meeting'],
+                        createdAt: now.toISOString()
+                    }
+                ];
+            }
+            
+            updateTaskStats();
+            renderTasks();
+            
+            // Start checking for notifications
+            startNotificationCheck();
+        }
+
+        // Start checking for notifications
+        function startNotificationCheck() {
+            if (notificationCheckInterval) {
+                clearInterval(notificationCheckInterval);
+            }
+            
+            // Check every 30 seconds
+            notificationCheckInterval = setInterval(checkNotifications, 30000);
+            
+            // Initial check
+            checkNotifications();
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem(`tasks_${currentUser.email}`, JSON.stringify(tasks));
+        }
+
+        // Update task statistics
+        function updateTaskStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+            const highPriority = tasks.filter(t => t.priority === 'high' && !t.completed).length;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+            document.getElementById('highPriorityTasks').textContent = highPriority;
+            
+            saveTasks();
+        }
+
+        // Render tasks based on current filter
+        function renderTasks() {
+            let filteredTasks = tasks;
+            
+            switch(currentFilter) {
+                case 'pending':
+                    filteredTasks = tasks.filter(t => !t.completed);
+                    break;
+                case 'completed':
+                    filteredTasks = tasks.filter(t => t.completed);
+                    break;
+                case 'high':
+                    filteredTasks = tasks.filter(t => t.priority === 'high' && !t.completed);
+                    break;
+            }
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="no-tasks">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No tasks found</h3>
+                        <p>Click the "New Task" button to create your first task!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            taskList.innerHTML = filteredTasks.map(task => {
+                const dueDate = task.dueDate ? new Date(task.dueDate) : null;
+                const formattedDate = dueDate ? dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date';
+                const status = task.status || (task.completed ? 'completed' : 'pending');
+                
+                return `
+                    <div class="task-item ${task.completed ? 'completed' : ''}">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskComplete(${task.id})">
+                        <div class="task-content">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-meta">
+                                <span class="task-priority priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                                <span class="task-category"><i class="fas fa-tag"></i> ${task.category}</span>
+                                <span class="task-date"><i class="far fa-calendar"></i> ${formattedDate}</span>
+                                ${task.dueTime ? `<span class="task-date"><i class="far fa-clock"></i> ${task.dueTime}</span>` : ''}
+                                ${task.notifyDate && task.notifyTime ? `
+                                    ${task.notificationSent ? 
+                                        `<span class="notification-sent">
+                                            <i class="fas fa-check-circle"></i> 
+                                            Notified: ${new Date(`${task.notifyDate}T${task.notifyTime}`).toLocaleString()}
+                                        </span>` :
+                                        `<span class="task-notification">
+                                            <i class="fas fa-bell"></i> 
+                                            Notify: ${new Date(`${task.notifyDate}T${task.notifyTime}`).toLocaleString()}
+                                        </span>`
+                                    }
+                                ` : ''}
+                                ${task.tags && task.tags.length ? `<span class="task-category"><i class="fas fa-hashtag"></i> ${task.tags.slice(0, 2).join(', ')}${task.tags.length > 2 ? '...' : ''}</span>` : ''}
+                                <span class="task-category"><i class="fas fa-circle" style="color: ${status === 'completed' ? '#28a745' : status === 'in-progress' ? '#fd7e14' : '#6c757d'}"></i> ${status}</span>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-btn edit" onclick="openEditTaskModal(${task.id})"><i class="fas fa-edit"></i></button>
+                            <button class="task-btn delete" onclick="deleteTask(${task.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter tasks
+        function filterTasks(filter) {
+            currentFilter = filter;
+            
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderTasks();
+        }
+
+        // Toggle task completion
+        function toggleTaskComplete(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                task.status = task.completed ? 'completed' : 'pending';
+                updateTaskStats();
+                renderTasks();
+            }
+        }
+
+        // Delete task
+        function deleteTask(taskId) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                updateTaskStats();
+                renderTasks();
+            }
+        }
+
+        // Logout function
+        function logout() {
+            if (notificationCheckInterval) {
+                clearInterval(notificationCheckInterval);
+            }
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'home.html';
+        }
+
+        // Utility functions for navigation
+        function showHome() {
+            alert('Welcome to TaskFlow! You are on the Home page.');
+        }
+
+        function showFeatures() {
+            alert('TaskFlow Features:\n- Task Management\n- Email Notifications\n- Browser Notifications\n- Priority Settings\n- Categories & Tags');
+        }
+
+        function showAbout() {
+            alert('TaskFlow is a powerful task management application that helps you stay organized with email and browser notifications.');
+        }
+
+        function showContact() {
+            alert('Contact us at: support@taskflow.com');
+        }
+
+        // Show loading
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        // Hide loading
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        // Test function to verify EmailJS setup
+        async function testEmailJSSetup() {
+            console.log('Testing EmailJS Configuration...');
+            console.log('Public Key:', EMAILJS_CONFIG.publicKey);
+            console.log('Service ID:', EMAILJS_CONFIG.serviceId);
+            console.log('Template ID:', EMAILJS_CONFIG.templateId);
+            
+            try {
+                const testParams = {
+                    to_email: currentUser.email,
+                    to_name: currentUser.name,
+                    from_name: 'TaskFlow Test',
+                    task_title: 'Test Notification',
+                    task_description: 'This is a test email from TaskFlow',
+                    task_priority: 'medium',
+                    task_category: 'test',
+                    task_due_date: new Date().toLocaleDateString(),
+                    task_due_time: new Date().toLocaleTimeString(),
+                    task_tags: 'test',
+                    notification_time: new Date().toLocaleString(),
+                    priority_color: '#fd7e14',
+                    task_url: window.location.href,
+                    reply_to: 'noreply@taskflow.com'
+                };
+                
+                const response = await emailjs.send(
+                    EMAILJS_CONFIG.serviceId,
+                    EMAILJS_CONFIG.templateId,
+                    testParams
+                );
+                
+                console.log('Test email response:', response);
+                showEmailStatus('✅ Test Email Sent', 'Check your inbox for the test email', true);
+            } catch (error) {
+                console.error('Test email failed:', error);
+                showEmailStatus('❌ Test Failed', error.text || error.message, false);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (checkAuth()) {
+                showLoading();
+                setTimeout(() => {
+                    loadSampleTasks();
+                    hideLoading();
+                    
+                    // Auto-test email setup after 2 seconds (optional)
+                   // setTimeout(() => {
+                       // if (confirm('Would you like to test the email notification system?')) {
+                         //   testEmailJSSetup();
+                        //}
+                  //  }, 2000);
+                }, 500);
+            }
+        });
+
+        // Escape key to close modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('profileModal').classList.contains('active')) {
+                    closeProfileModal();
+                }
+                if (document.getElementById('settingsModal').classList.contains('active')) {
+                    closeSettingsModal();
+                }
+                if (document.getElementById('newTaskModal').classList.contains('active')) {
+                    closeNewTaskModal();
+                }
+                if (document.getElementById('editTaskModal').classList.contains('active')) {
+                    closeEditTaskModal();
+                }
+                if (document.getElementById('notificationPanel').classList.contains('active')) {
+                    toggleNotificationPanel();
+                }
+                if (document.getElementById('loading').classList.contains('active')) {
+                    hideLoading();
+                }
+            }
+        });
+
+        // Expose functions globally
+        window.toggleDropdown = toggleDropdown;
+        window.openProfileModal = openProfileModal;
+        window.closeProfileModal = closeProfileModal;
+        window.updateProfile = updateProfile;
+        window.openSettingsModal = openSettingsModal;
+        window.closeSettingsModal = closeSettingsModal;
+        window.updateSettings = updateSettings;
+        window.openNewTaskModal = openNewTaskModal;
+        window.closeNewTaskModal = closeNewTaskModal;
+        window.createNewTask = createNewTask;
+        window.openEditTaskModal = openEditTaskModal;
+        window.closeEditTaskModal = closeEditTaskModal;
+        window.updateTask = updateTask;
+        window.filterTasks = filterTasks;
+        window.toggleTaskComplete = toggleTaskComplete;
+        window.deleteTask = deleteTask;
+        window.logout = logout;
+        window.toggleNotificationPanel = toggleNotificationPanel;
+        window.markNotificationRead = markNotificationRead;
+        window.showHome = showHome;
+        window.showFeatures = showFeatures;
+        window.showAbout = showAbout;
+        window.showContact = showContact;
+        window.testEmailJSSetup = testEmailJSSetup;
+    </script>
+</body>
+</html>
